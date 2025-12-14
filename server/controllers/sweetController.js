@@ -48,3 +48,33 @@ exports.purchaseSweet = async (req, res) => {
     res.status(500).send('Server Error');
   }
 };
+
+exports.getAllSweets = async (req, res) => {
+  try {
+    const sweets = await Sweet.find();
+    res.json(sweets);
+  } catch (err) {
+    console.error(err.message);
+    res.status(500).send('Server Error');
+  }
+};
+
+// 2. Search Sweets
+exports.searchSweets = async (req, res) => {
+  try {
+    const { q } = req.query; // Get search term from URL query (e.g., ?q=Apple)
+    
+    let query = {};
+    
+    // If a search term exists, search by name (case-insensitive)
+    if (q) {
+      query = { name: { $regex: q, $options: 'i' } };
+    }
+
+    const sweets = await Sweet.find(query);
+    res.json(sweets);
+  } catch (err) {
+    console.error(err.message);
+    res.status(500).send('Server Error');
+  }
+};

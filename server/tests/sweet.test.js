@@ -98,4 +98,30 @@ describe('Sweets API', () => {
       expect(res.body.msg).toEqual('Out of stock');
     });
   });
+
+  describe('Retrieval Operations', () => {
+    beforeEach(async () => {
+      // Seed database with two sweets
+      await Sweet.create([
+        { name: 'Apple Pie', price: 10, category: 'Pie', quantity: 5 },
+        { name: 'Chocolate Cake', price: 15, category: 'Cake', quantity: 3 }
+      ]);
+    });
+
+    it('should retrieve all sweets', async () => {
+      const res = await request(app).get('/api/sweets');
+      
+      expect(res.statusCode).toEqual(200);
+      expect(res.body.length).toEqual(2);
+    });
+
+    it('should search sweets by name', async () => {
+      // Search for 'Apple'
+      const res = await request(app).get('/api/sweets/search?q=Apple');
+      
+      expect(res.statusCode).toEqual(200);
+      expect(res.body.length).toEqual(1);
+      expect(res.body[0].name).toEqual('Apple Pie');
+    });
+  });
 });
