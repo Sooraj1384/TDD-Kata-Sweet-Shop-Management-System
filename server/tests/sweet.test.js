@@ -1,9 +1,9 @@
-// server/tests/sweets.test.js
+// server/tests/sweet.test.js
 const request = require('supertest');
 const app = require('../app');
 const mongoose = require('mongoose');
 const User = require('../models/User');
-const Sweet = require('../models/Sweet'); // We haven't created this yet!
+const Sweet = require('../models/Sweet');
 
 describe('Sweets API', () => {
   let token;
@@ -39,14 +39,14 @@ describe('Sweets API', () => {
         quantity: 10
       });
     
-    expect(res.statusCode).toEqual(401); // Expect Unauthorized
+    expect(res.statusCode).toEqual(401);
   });
 
   // Test 2: Add Sweet (Happy Path)
   it('should add a new sweet if authorized', async () => {
     const res = await request(app)
       .post('/api/sweets')
-      .set('x-auth-token', token) // Send the JWT token in header
+      .set('x-auth-token', token)
       .send({
         name: 'Chocolate Lava',
         price: 5.99,
@@ -56,5 +56,46 @@ describe('Sweets API', () => {
 
     expect(res.statusCode).toEqual(201);
     expect(res.body).toHaveProperty('name', 'Chocolate Lava');
+  });
+
+  // NEW: Inventory Operations Block (Now correctly outside the previous 'it')
+  describe('Inventory Operations', () => {
+    let sweetId;
+
+    // Create a sweet before testing purchase
+    beforeEach(async () => {
+      const sweet = new Sweet({
+        name: 'Inventory Test Sweet',
+        price: 2.50,
+        category: 'Test',
+        quantity: 1 // Start with only 1 in stock
+      });
+      const savedSweet = await sweet.save();
+      sweetId = savedSweet._id;
+    });
+
+    it('should decrease quantity upon purchase', async () => {
+      const res = await request(app)
+        .post(`/api/sweets/${sweetId}/purchase`)
+        .set('x-auth-token', token);
+
+      expect(res.statusCode).toEqual(200);
+      expect(res.body.quantity).toEqual(0); // 1 - 1 = 0
+    });
+
+    it('should return error if out of stock', async () => {
+      // First purchase to drain stock
+      await request(app)
+        .post(`/api/sweets/${sweetId}/purchase`)
+        .set('x-auth-token', token);
+
+      // Second purchase should fail
+      const res = await request(app)
+        .post(`/api/sweets/${sweetId}/purchase`)
+        .set('x-auth-token', token);
+      
+      expect(res.statusCode).toEqual(400);
+      expect(res.body.msg).toEqual('Out of stock');
+    });
   });
 });

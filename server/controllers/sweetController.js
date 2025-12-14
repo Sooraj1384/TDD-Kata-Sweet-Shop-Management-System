@@ -20,3 +20,31 @@ exports.addSweet = async (req, res) => {
     res.status(500).send('Server Error');
   }
 };
+
+exports.purchaseSweet = async (req, res) => {
+  try {
+    const sweet = await Sweet.findById(req.params.id);
+
+    // 1. Check if sweet exists
+    if (!sweet) {
+      return res.status(404).json({ msg: 'Sweet not found' });
+    }
+
+    // 2. Check stock
+    if (sweet.quantity <= 0) {
+      return res.status(400).json({ msg: 'Out of stock' });
+    }
+
+    // 3. Decrement and Save
+    sweet.quantity = sweet.quantity - 1;
+    await sweet.save();
+
+    res.json(sweet);
+  } catch (err) {
+    console.error(err.message);
+    if (err.kind === 'ObjectId') {
+      return res.status(404).json({ msg: 'Sweet not found' });
+    }
+    res.status(500).send('Server Error');
+  }
+};

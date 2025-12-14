@@ -8,5 +8,6 @@ const auth = require('../middleware/auth');
 // @desc    Add a new sweet
 // @access  Private (Protected)
 router.post('/', auth, sweetController.addSweet);
+router.post('/:id/purchase', auth, sweetController.purchaseSweet);
 
 module.exports = router;
