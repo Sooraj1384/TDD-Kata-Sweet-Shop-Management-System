@@ -4,10 +4,10 @@
   "main": "app.js",
   "description": "",
   "scripts": {
-    "start": "node app.js",
-    "dev": "nodemon app.js",
-    "test": "jest"
-  },
+  "start": "node app.js",
+  "dev": "nodemon app.js",
+  "test": "jest --runInBand"  
+},
   "jest": {
     "testEnvironment": "node"
   },

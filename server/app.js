@@ -19,5 +19,7 @@ if (mongoose.connection.readyState === 0) {
 
 // Routes
 app.use('/api/auth', require('./routes/authRoutes'));
+app.use('/api/auth', require('./routes/authRoutes'));
+app.use('/api/sweets', require('./routes/sweetRoutes'));
 
 module.exports = app;

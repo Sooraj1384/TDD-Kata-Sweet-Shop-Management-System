@@ -1,0 +1,60 @@
+// server/tests/sweets.test.js
+const request = require('supertest');
+const app = require('../app');
+const mongoose = require('mongoose');
+const User = require('../models/User');
+const Sweet = require('../models/Sweet'); // We haven't created this yet!
+
+describe('Sweets API', () => {
+  let token;
+
+  // Cleanup & Setup before tests
+  beforeEach(async () => {
+    await User.deleteMany({});
+    await Sweet.deleteMany({});
+
+    // 1. Register & Login a dummy user to get a token
+    await request(app).post('/api/auth/register').send({
+      username: 'owner',
+      email: 'owner@example.com',
+      password: 'password123'
+    });
+
+    const res = await request(app).post('/api/auth/login').send({
+      email: 'owner@example.com',
+      password: 'password123'
+    });
+
+    token = res.body.token;
+  });
+
+  // Test 1: Protect the route
+  it('should deny access without a token', async () => {
+    const res = await request(app)
+      .post('/api/sweets')
+      .send({
+        name: 'Chocolate Lava',
+        price: 5.99,
+        category: 'Cake',
+        quantity: 10
+      });
+    
+    expect(res.statusCode).toEqual(401); // Expect Unauthorized
+  });
+
+  // Test 2: Add Sweet (Happy Path)
+  it('should add a new sweet if authorized', async () => {
+    const res = await request(app)
+      .post('/api/sweets')
+      .set('x-auth-token', token) // Send the JWT token in header
+      .send({
+        name: 'Chocolate Lava',
+        price: 5.99,
+        category: 'Cake',
+        quantity: 10
+      });
+
+    expect(res.statusCode).toEqual(201);
+    expect(res.body).toHaveProperty('name', 'Chocolate Lava');
+  });
+});
