@@ -37,7 +37,6 @@ const Dashboard = () => {
     const token = localStorage.getItem('token');
     if (!token) return alert('You must be logged in!');
 
-    // DECIDE: Are we Adding or Updating?
     const url = editingId ? `/api/sweets/${editingId}` : '/api/sweets';
     const method = editingId ? 'PUT' : 'POST';
 
@@ -49,8 +48,8 @@ const Dashboard = () => {
       });
 
       if (res.ok) {
-        setForm({ name: '', price: '', category: '', quantity: '' }); // Clear form
-        setEditingId(null); // Exit edit mode
+        setForm({ name: '', price: '', category: '', quantity: '' });
+        setEditingId(null);
         fetchSweets();
         alert(editingId ? 'Sweet Updated!' : 'Sweet Added!');
       } else {
@@ -68,7 +67,6 @@ const Dashboard = () => {
       category: sweet.category, 
       quantity: sweet.quantity 
     });
-    // Scroll to top to see form
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -115,50 +113,83 @@ const Dashboard = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 p-8">
-      {/* Header */}
-      <div className="flex justify-between items-center mb-8">
+    // ENHANCEMENT: Changed background to a soft gray, applied sans font
+    <div className="min-h-screen bg-gray-100 p-8 font-sans">
+      
+      {/* Header - ENHANCEMENT: Larger, more defined header */}
+      <div className="flex justify-between items-center mb-10 border-b pb-4">
         <div>
-          <h1 className="text-3xl font-bold text-blue-700">Sweet Shop Dashboard</h1>
-          <p className="text-gray-600">Welcome, <span className="font-bold capitalize">{role || 'Guest'}</span></p>
+          <h1 className="text-4xl font-extrabold text-indigo-700 tracking-tight">
+            🍬 Sweet Shop Inventory
+          </h1>
+          <p className="text-gray-500 mt-1">
+            Welcome, <span className="font-semibold capitalize text-indigo-600">{role || 'Guest'}</span>
+          </p>
         </div>
-        <button onClick={handleLogout} className="bg-red-500 text-white px-4 py-2 rounded hover:bg-red-600">Logout</button>
+        <button onClick={handleLogout} className="bg-red-500 text-white px-5 py-2 rounded-lg shadow-md hover:bg-red-600 transition duration-150">
+          Logout
+        </button>
       </div>
 
-      <div className="mb-8">
-        <input type="text" placeholder="Search..." className="w-full p-3 border rounded shadow-sm focus:ring-2 focus:ring-blue-400"
+      {/* Search Bar - ENHANCEMENT: More prominent shadow */}
+      <div className="mb-10">
+        <input type="text" placeholder="Search sweets by Name or Category..." 
+          className="w-full p-4 border rounded-xl shadow-lg focus:outline-none focus:ring-4 focus:ring-indigo-300 transition duration-300"
           value={search} onChange={(e) => { setSearch(e.target.value); fetchSweets(e.target.value); }} />
       </div>
 
-      {/* Admin Form (Dual Mode: Add / Edit) */}
+      {/* Admin Form (Dual Mode: Add / Edit) - ENHANCEMENT: Shadow, rounded corners, grid layout for form */}
       {role === 'admin' && (
-        <div className={`p-6 rounded shadow-md mb-8 border-l-4 ${editingId ? 'bg-yellow-50 border-yellow-500' : 'bg-white border-purple-500'}`}>
-          <h2 className={`text-xl font-bold mb-4 ${editingId ? 'text-yellow-700' : 'text-purple-700'}`}>
-            {editingId ? 'Edit Sweet Details' : 'Add New Sweet'}
+        <div className={`p-6 rounded-xl shadow-xl mb-10 transition duration-300 border-t-4 
+          ${editingId ? 'bg-yellow-50 border-yellow-500' : 'bg-white border-indigo-600'}`}>
+          
+          <h2 className={`text-2xl font-bold mb-5 ${editingId ? 'text-yellow-700' : 'text-indigo-700'}`}>
+            {editingId ? '✏️ Edit Sweet Details' : '📦 Add New Inventory'}
           </h2>
-          <form onSubmit={handleFormSubmit} className="flex gap-4 flex-wrap items-end">
-            <div><label className="block text-xs font-bold text-gray-600">Name</label>
-            <input className="border p-2 rounded" value={form.name} onChange={(e) => setForm({...form, name: e.target.value})} required /></div>
+          
+          <form onSubmit={handleFormSubmit} className="grid grid-cols-1 md:grid-cols-5 gap-4 items-end">
             
-            <div><label className="block text-xs font-bold text-gray-600">Price</label>
-            <input type="number" className="border p-2 rounded" value={form.price} onChange={(e) => setForm({...form, price: e.target.value})} required /></div>
+            {/* Input Group: Name */}
+            <div>
+              <label className="block text-xs font-bold text-gray-600 mb-1">Name</label>
+              <input className="border p-2 rounded-lg w-full focus:ring-2 focus:ring-indigo-400 transition" 
+                value={form.name} onChange={(e) => setForm({...form, name: e.target.value})} required />
+            </div>
             
-            <div><label className="block text-xs font-bold text-gray-600">Category</label>
-            <input className="border p-2 rounded" value={form.category} onChange={(e) => setForm({...form, category: e.target.value})} required /></div>
+            {/* Input Group: Price */}
+            <div>
+              <label className="block text-xs font-bold text-gray-600 mb-1">Price</label>
+              <input type="number" step="0.01" className="border p-2 rounded-lg w-full focus:ring-2 focus:ring-indigo-400 transition" 
+                value={form.price} onChange={(e) => setForm({...form, price: e.target.value})} required />
+            </div>
             
-            {/* Quantity is read-only in Edit mode (use restock instead) */}
-            <div><label className="block text-xs font-bold text-gray-600">Qty</label>
-            <input type="number" className="border p-2 rounded bg-gray-50" value={form.quantity} 
-              onChange={(e) => setForm({...form, quantity: e.target.value})} 
-              disabled={!!editingId} // Disable quantity edit (use restock for that)
-              required /></div>
+            {/* Input Group: Category */}
+            <div>
+              <label className="block text-xs font-bold text-gray-600 mb-1">Category</label>
+              <input className="border p-2 rounded-lg w-full focus:ring-2 focus:ring-indigo-400 transition" 
+                value={form.category} onChange={(e) => setForm({...form, category: e.target.value})} required />
+            </div>
+            
+            {/* Input Group: Quantity (Disabled in Edit Mode) */}
+            <div>
+              <label className="block text-xs font-bold text-gray-600 mb-1">Qty</label>
+              <input type="number" className="border p-2 rounded-lg w-full bg-gray-100" 
+                value={form.quantity} 
+                onChange={(e) => setForm({...form, quantity: e.target.value})} 
+                disabled={!!editingId} 
+                required />
+            </div>
 
-            <button type="submit" className={`px-6 py-2 rounded text-white ${editingId ? 'bg-yellow-600 hover:bg-yellow-700' : 'bg-purple-600 hover:bg-purple-700'}`}>
-              {editingId ? 'Update Sweet' : 'Add Sweet'}
+            {/* Submit Button */}
+            <button type="submit" className={`px-5 py-2.5 rounded-lg text-white font-medium shadow-md transition duration-150
+                ${editingId ? 'bg-yellow-600 hover:bg-yellow-700' : 'bg-indigo-600 hover:bg-indigo-700'}`}>
+              {editingId ? 'Update Item' : 'Add Stock'}
             </button>
             
+            {/* Cancel Button */}
             {editingId && (
-              <button type="button" onClick={handleCancelEdit} className="bg-gray-500 text-white px-4 py-2 rounded hover:bg-gray-600">
+              <button type="button" onClick={handleCancelEdit} 
+                className="bg-gray-500 text-white px-5 py-2.5 rounded-lg hover:bg-gray-600 transition duration-150">
                 Cancel
               </button>
             )}
@@ -167,35 +198,50 @@ const Dashboard = () => {
       )}
 
       {/* Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
         {sweets.map((sweet) => (
-          <div key={sweet._id} className="bg-white p-6 rounded shadow hover:shadow-lg transition flex flex-col justify-between">
+          // CARD ENHANCEMENT: Rounded corners, strong shadow, hover animation
+          <div key={sweet._id} className="bg-white p-6 rounded-xl shadow-lg hover:shadow-2xl transition duration-300 transform hover:-translate-y-1 flex flex-col justify-between border border-gray-100">
             <div>
-              <div className="flex justify-between items-start">
-                <h3 className="text-xl font-bold">{sweet.name}</h3>
-                <span className="bg-blue-100 text-blue-800 text-xs px-2 py-1 rounded-full">{sweet.category}</span>
+              <div className="flex justify-between items-start mb-3">
+                <h3 className="text-2xl font-bold text-gray-800">{sweet.name}</h3>
+                {/* Category Tag - ENHANCEMENT: Pink tag */}
+                <span className="bg-pink-100 text-pink-800 text-xs px-3 py-1 rounded-full font-semibold">{sweet.category}</span>
               </div>
-              <div className="flex justify-between items-center mt-4">
-                <span className="text-2xl font-bold text-green-600">${sweet.price}</span>
-                <span className={`text-sm font-bold ${sweet.quantity > 0 ? 'text-blue-600' : 'text-red-500'}`}>
-                  {sweet.quantity > 0 ? `Stock: ${sweet.quantity}` : 'Out of Stock'}
+              <div className="flex justify-between items-center mt-4 border-t pt-3">
+                <span className="text-3xl font-extrabold text-green-600">${sweet.price}</span>
+                {/* Stock Indicator - ENHANCEMENT: Clearer status text */}
+                <span className={`text-base font-semibold ${sweet.quantity > 0 ? 'text-blue-600' : 'text-red-500'}`}>
+                  {sweet.quantity > 0 ? `In Stock: ${sweet.quantity}` : 'Sold Out!'}
                 </span>
               </div>
             </div>
 
-            <div className="mt-4 flex flex-col gap-2">
+            <div className="mt-5 flex flex-col gap-3">
               {role === 'admin' ? (
+                // ADMIN BUTTONS - ENHANCEMENT: Solid color buttons with shadow
                 <>
                   <div className="flex gap-2">
-                    <button onClick={() => handleRestock(sweet._id)} className="flex-1 bg-green-100 text-green-800 hover:bg-green-200 font-bold py-1 rounded text-sm">+ Stock</button>
-                    <button onClick={() => handleEditClick(sweet)} className="flex-1 bg-yellow-100 text-yellow-800 hover:bg-yellow-200 font-bold py-1 rounded text-sm">Edit</button>
+                    <button onClick={() => handleRestock(sweet._id)} 
+                      className="flex-1 bg-green-500 text-white hover:bg-green-600 font-medium py-2 rounded-lg text-sm transition duration-150 shadow-md">
+                      + Restock
+                    </button>
+                    <button onClick={() => handleEditClick(sweet)} 
+                      className="flex-1 bg-yellow-500 text-white hover:bg-yellow-600 font-medium py-2 rounded-lg text-sm transition duration-150 shadow-md">
+                      Edit Details
+                    </button>
                   </div>
-                  <button onClick={() => handleDelete(sweet._id)} className="w-full bg-red-100 text-red-800 hover:bg-red-200 font-bold py-1 rounded text-sm">Delete</button>
+                  <button onClick={() => handleDelete(sweet._id)} 
+                    className="w-full bg-red-500 text-white hover:bg-red-600 font-medium py-2 rounded-lg text-sm transition duration-150 shadow-md">
+                    Remove Item
+                  </button>
                 </>
               ) : (
+                // CUSTOMER BUTTON - ENHANCEMENT: Primary indigo color, clear disabled state
                 <button onClick={() => handlePurchase(sweet._id)} disabled={sweet.quantity === 0}
-                  className={`w-full py-2 rounded text-white font-bold ${sweet.quantity > 0 ? 'bg-blue-600 hover:bg-blue-700' : 'bg-gray-400 cursor-not-allowed'}`}>
-                  {sweet.quantity > 0 ? 'Buy Now' : 'Sold Out'}
+                  className={`w-full py-3 rounded-lg text-white font-bold transition duration-150 shadow-lg 
+                    ${sweet.quantity > 0 ? 'bg-indigo-600 hover:bg-indigo-700' : 'bg-gray-400 cursor-not-allowed'}`}>
+                  {sweet.quantity > 0 ? '🛒 Buy Now' : 'Sold Out'}
                 </button>
               )}
             </div>
