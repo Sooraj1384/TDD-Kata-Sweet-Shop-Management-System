@@ -1,0 +1,17 @@
+# Use a Node.js image
+FROM node:20
+
+WORKDIR /usr/src/app
+
+# Copy package.json and install dependencies
+COPY package*.json ./
+RUN npm install
+
+# Copy the rest of the application code
+COPY . .
+
+# Expose the application port
+EXPOSE 5001
+
+# Start the application using npm run dev (or similar command)
+CMD ["npm", "run", "dev"]

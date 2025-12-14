@@ -1,0 +1,55 @@
+version: '3.8'
+
+services:
+  # 1. MongoDB Database Service
+  mongo:
+    image: mongo:latest
+    container_name: sweet-shop-mongo
+    restart: always
+    volumes:
+      - sweet_shop_data:/data/db # Persist data outside the container
+    ports:
+      - "27017:27017" # Map container port to host machine
+
+  # 2. Backend API Service (Node.js/Express)
+  backend:
+    build:
+      context: ./server # Look for Dockerfile in the 'server' directory
+      dockerfile: Dockerfile
+    container_name: sweet-shop-backend
+    restart: always
+    environment:
+      # Use the Docker service name 'mongo' for the database connection
+      MONGO_URI: mongodb://mongo:27017/sweet-shop-db 
+      PORT: 5001
+      # Note: We are using port 5001 here to avoid conflicts and match the vite.config.js update
+    ports:
+      - "5001:5001" # Expose the backend port
+    depends_on:
+      - mongo # Ensure Mongo starts before the backend attempts to connect
+    volumes:
+      - ./server:/usr/src/app # Sync local changes for development/hot-reloading
+      - /usr/src/app/node_modules # Avoid overwriting node_modules inside the container
+
+  # 3. Frontend SPA Service (React/Vite)
+  frontend:
+    build:
+      context: ./client # Look for Dockerfile in the 'client' directory
+      dockerfile: Dockerfile
+    container_name: sweet-shop-frontend
+    restart: always
+    # Frontend will run on port 5173
+    ports:
+      - "5173:5173"
+    depends_on:
+      - backend # Ensure backend starts before frontend, so the API is available
+    environment:
+      # This is only needed if you want to explicitly set the backend URL, 
+      # but Vite proxy usually handles this well in development.
+      VITE_API_URL: http://backend:5001
+    volumes:
+      - ./client:/usr/src/app # Sync local changes for development/hot-reloading
+      - /usr/src/app/node_modules
+
+volumes:
+  sweet_shop_data:
