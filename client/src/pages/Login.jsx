@@ -25,11 +25,20 @@ const Login = () => {
         throw new Error(data.msg || 'Login failed');
       }
 
-      // Store token in localStorage
+      // DEBUG: Log what we are saving
+      console.log("SAVING TO STORAGE:", data.role);
+
+      // Save to LocalStorage
       localStorage.setItem('token', data.token);
-      alert('Login Successful!');
-      navigate('/'); // Redirect to Dashboard (we will build this next)
+      localStorage.setItem('role', data.role);
+      
+      alert('Login Successful! Redirecting...');
+      
+      // FIX: Force a full page reload to ensure Dashboard sees the new role
+      window.location.href = '/'; 
+
     } catch (err) {
+      console.error(err);
       setError(err.message);
     }
   };

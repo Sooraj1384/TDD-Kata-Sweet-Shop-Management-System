@@ -1,27 +1,20 @@
-// server/routes/sweetRoutes.js
 const express = require('express');
 const router = express.Router();
 const sweetController = require('../controllers/sweetController');
 const auth = require('../middleware/auth');
+const admin = require('../middleware/admin');
 
-// @route   GET api/sweets/search
-// @desc    Search sweets
-// @access  Public
+// Public Routes
 router.get('/search', sweetController.searchSweets);
-
-// @route   GET api/sweets
-// @desc    Get all sweets
-// @access  Public
 router.get('/', sweetController.getAllSweets);
 
-// @route   POST api/sweets
-// @desc    Add a new sweet
-// @access  Private (Protected)
-router.post('/', auth, sweetController.addSweet);
+// Admin Only Routes
+router.post('/', auth, admin, sweetController.addSweet);
+router.put('/:id', auth, admin, sweetController.updateSweet); // <--- NEW REQUIREMENT
+router.delete('/:id', auth, admin, sweetController.deleteSweet);      
+router.post('/:id/restock', auth, admin, sweetController.restockSweet);
 
-// @route   POST api/sweets/:id/purchase
-// @desc    Purchase a sweet
-// @access  Private (Protected)
+// Customer Route
 router.post('/:id/purchase', auth, sweetController.purchaseSweet);
 
 module.exports = router;
